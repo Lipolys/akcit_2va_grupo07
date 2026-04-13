@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <script src="https://aframe.io/releases/1.7.1/aframe.min.js"></script>
+    <script src="https://unpkg.com/aframe-environment-component@1.5.x/dist/aframe-environment-component.min.js"></script>
+    <script src="https://unpkg.com/aframe-extras@7.5.4/dist/aframe-extras.min.js"></script>
+    <script src="grabber.js"></script>
+
+    <title>Objetos</title>
+</head>
+<body>
+    <a-scene>
+        < <a-asset-item id="tv" src="./grupo7.glb"></a-asset-item>
+        <a-entity environment="preset: forest"></a-entity>
+        <a-entity geometry="primitive: torus" material="color: red" position="1 1.5 -3"></a-entity>
+        <a-entity gltf-model="#tv" position="1 1.5 0" ></a-entity>>
+
+        <a-entity id="rig" 
+            position="0 0 3"
+            movement-controls="controls: keyboard, gamepad; speed: 0.15; fly: false">
+        <a-entity camera look-controls position="0 1.6 0" wasd-controls></a-entity>
+        <a-entity 
+            id="leftHand"
+            oculus-touch-controls="hand: left"
+            meta-touch-controls="hand: left"
+            grab-objects="radius: 0.9">
+        </a-entity>
+        <a-entity 
+            id="rightHand"
+            oculus-touch-controls="hand: right"
+            meta-touch-controls="hand: right"
+            grab-objects="radius: 0.9">
+        </a-entity>
+        </a-entity>
+    </a-scene>
+</body>
+</html>
