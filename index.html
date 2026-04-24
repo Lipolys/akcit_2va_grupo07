@@ -1,37 +1,337 @@
 <!DOCTYPE html>
 <html lang="pt-br">
 <head>
+    <meta charset="UTF-8">
+    <title>Museu da Memória - AKCIT Grupo 7</title>
     <script src="https://aframe.io/releases/1.7.1/aframe.min.js"></script>
-    <script src="https://unpkg.com/aframe-environment-component@1.5.x/dist/aframe-environment-component.min.js"></script>
     <script src="https://unpkg.com/aframe-extras@7.5.4/dist/aframe-extras.min.js"></script>
     <script src="grabber.js"></script>
 
-    <title>Objetos</title>
+    <script>
+        // Componente de highlight ao mirar (cursor raycaster)
+        AFRAME.registerComponent('hoverable', {
+            init: function () {
+                this.originalColor = null;
+                this.el.addEventListener('mouseenter', () => {
+                    this.el.setAttribute('material', 'emissive', '#555533');
+                });
+                this.el.addEventListener('mouseleave', () => {
+                    this.el.setAttribute('material', 'emissive', '#000000');
+                });
+            }
+        });
+
+        // Info panel ao clicar no objeto (desktop)
+        AFRAME.registerComponent('show-info', {
+            schema: { title: { type: 'string' }, desc: { type: 'string' } },
+            init: function () {
+                this.el.addEventListener('click', () => {
+                    const panel = document.getElementById('info-panel');
+                    const titleEl = document.getElementById('info-title');
+                    const descEl  = document.getElementById('info-desc');
+                    titleEl.setAttribute('value', this.data.title);
+                    descEl.setAttribute('value', this.data.desc);
+                    panel.setAttribute('visible', true);
+                    setTimeout(() => panel.setAttribute('visible', false), 6000);
+                });
+            }
+        });
+    </script>
 </head>
 <body>
-    <a-scene>
-        < <a-asset-item id="tv" src="./grupo7.glb"></a-asset-item>
-        <a-entity environment="preset: forest"></a-entity>
-        <a-entity geometry="primitive: torus" material="color: red" position="1 1.5 -3"></a-entity>
-        <a-entity gltf-model="#tv" position="1 1.5 0" ></a-entity>>
+    <a-scene fog="type: linear; color: #1a1005; near: 10; far: 30">
 
-        <a-entity id="rig" 
+        <!-- ========== ASSETS ========== -->
+        <a-assets timeout="60000">
+            <a-asset-item id="pedestais" src="./atividadefinal/pedestais.glb"></a-asset-item>
+            <a-asset-item id="estatua"   src="./atividadefinal/estatua.glb"></a-asset-item>
+            <a-asset-item id="luzia"     src="./atividadefinal/luzia.glb"></a-asset-item>
+            <a-asset-item id="trono"     src="./atividadefinal/trono.glb"></a-asset-item>
+            <a-asset-item id="urna"      src="./atividadefinal/urna.glb"></a-asset-item>
+        </a-assets>
+
+        <!-- ========== SALA DO MUSEU ========== -->
+
+        <!-- Piso de mármore -->
+        <a-plane
+            position="0 0 -4"
+            rotation="-90 0 0"
+            width="20" height="18"
+            material="color: #c8b89a; roughness: 0.2; metalness: 0.05; repeat: 4 4">
+        </a-plane>
+
+        <!-- Parede do fundo -->
+        <a-box
+            position="0 3 -14"
+            width="20" height="6" depth="0.3"
+            material="color: #2c1f0e; roughness: 0.9">
+        </a-box>
+
+        <!-- Parede esquerda -->
+        <a-box
+            position="-10 3 -5"
+            width="0.3" height="6" depth="18"
+            material="color: #2c1f0e; roughness: 0.9">
+        </a-box>
+
+        <!-- Parede direita -->
+        <a-box
+            position="10 3 -5"
+            width="0.3" height="6" depth="18"
+            material="color: #2c1f0e; roughness: 0.9">
+        </a-box>
+
+        <!-- Teto -->
+        <a-box
+            position="0 6 -4"
+            width="20" height="0.3" depth="18"
+            material="color: #1a1005; roughness: 1">
+        </a-box>
+
+        <!-- Rodapé parede fundo -->
+        <a-box position="0 0.1 -13.8" width="20" height="0.2" depth="0.4"
+               material="color: #8B6914; metalness: 0.5; roughness: 0.4"></a-box>
+        <!-- Rodapé parede esq -->
+        <a-box position="-9.85 0.1 -5" width="0.4" height="0.2" depth="18"
+               material="color: #8B6914; metalness: 0.5; roughness: 0.4"></a-box>
+        <!-- Rodapé parede dir -->
+        <a-box position="9.85 0.1 -5" width="0.4" height="0.2" depth="18"
+               material="color: #8B6914; metalness: 0.5; roughness: 0.4"></a-box>
+
+        <!-- Moldura dourada superior parede do fundo -->
+        <a-box position="0 5.8 -13.8" width="20" height="0.3" depth="0.4"
+               material="color: #D4A017; metalness: 0.8; roughness: 0.2"></a-box>
+
+        <!-- Faixa decorativa nas paredes laterais -->
+        <a-box position="-9.85 2 -5" width="0.05" height="0.08" depth="18"
+               material="color: #D4A017; metalness: 0.8; roughness: 0.2"></a-box>
+        <a-box position="9.85 2 -5" width="0.05" height="0.08" depth="18"
+               material="color: #D4A017; metalness: 0.8; roughness: 0.2"></a-box>
+
+        <!-- ========== COLUNAS DECORATIVAS ========== -->
+        <a-cylinder position="-8.5 3 -13" radius="0.35" height="6"
+                    material="color: #3d2b1a; roughness: 0.7"></a-cylinder>
+        <a-cylinder position="8.5 3 -13" radius="0.35" height="6"
+                    material="color: #3d2b1a; roughness: 0.7"></a-cylinder>
+        <a-cylinder position="-8.5 3 -2" radius="0.35" height="6"
+                    material="color: #3d2b1a; roughness: 0.7"></a-cylinder>
+        <a-cylinder position="8.5 3 -2" radius="0.35" height="6"
+                    material="color: #3d2b1a; roughness: 0.7"></a-cylinder>
+
+        <!-- Capitéis das colunas -->
+        <a-box position="-8.5 5.8 -13" width="0.9" height="0.2" depth="0.9"
+               material="color: #8B6914; metalness: 0.5"></a-box>
+        <a-box position="8.5 5.8 -13"  width="0.9" height="0.2" depth="0.9"
+               material="color: #8B6914; metalness: 0.5"></a-box>
+        <a-box position="-8.5 5.8 -2"  width="0.9" height="0.2" depth="0.9"
+               material="color: #8B6914; metalness: 0.5"></a-box>
+        <a-box position="8.5 5.8 -2"   width="0.9" height="0.2" depth="0.9"
+               material="color: #8B6914; metalness: 0.5"></a-box>
+
+        <!-- ========== TÍTULO NA PAREDE DO FUNDO ========== -->
+        <a-text
+            value="MUSEU NACIONAL\nAcervo Digital Preservado"
+            align="center"
+            color="#D4A017"
+            width="8"
+            position="0 4.5 -13.6">
+        </a-text>
+        <a-text
+            value="Incendio de 2018 -- A memoria que resiste"
+            align="center"
+            color="#c8a870"
+            width="5.5"
+            position="0 3.5 -13.6">
+        </a-text>
+
+        <!-- ========== ILUMINAÇÃO ========== -->
+        <!-- Luz ambiente quente e suave -->
+        <a-light type="ambient" color="#5a3f1a" intensity="0.6"></a-light>
+
+        <!-- Luz direcional principal (como janela lateral) -->
+        <a-light type="directional" color="#fff0cc" intensity="0.5"
+                 position="-5 8 2" target="#pedestais-model"></a-light>
+
+        <!-- Spot sobre pedestal 1 - Estátua -->
+        <a-light type="spot" color="#ffe8b0" intensity="3" angle="25" penumbra="0.4"
+                 position="-8 5.5 -5" target="#item-estatua" decay="1.5" distance="8"></a-light>
+
+        <!-- Spot sobre pedestal 2 - Luzia -->
+        <a-light type="spot" color="#ffe8b0" intensity="3" angle="25" penumbra="0.4"
+                 position="-4 5.5 -5" target="#item-luzia" decay="1.5" distance="8"></a-light>
+
+        <!-- Spot sobre pedestal 3 - Trono -->
+        <a-light type="spot" color="#ffe8b0" intensity="3" angle="25" penumbra="0.4"
+                 position="0 5.5 -5" target="#item-trono" decay="1.5" distance="8"></a-light>
+
+        <!-- Spot sobre pedestal 4 - Urna -->
+        <a-light type="spot" color="#ffe8b0" intensity="3" angle="25" penumbra="0.4"
+                 position="4 5.5 -5" target="#item-urna" decay="1.5" distance="8"></a-light>
+
+        <!-- Ponto de luz geral da sala -->
+        <a-light type="point" color="#7a5522" intensity="1.2" position="0 5.5 -4" distance="20"></a-light>
+
+        <!-- ========== PEDESTAIS ========== -->
+        <a-entity
+            id="pedestais-model"
+            gltf-model="#pedestais"
+            position="0 0 -5"
+            scale="1 1 1">
+        </a-entity>
+
+        <!-- ========== PEÇAS DO MUSEU ========== -->
+        <!--
+            A altura Y dos objetos deve ser: top do pedestal + metade da altura do objeto.
+            Com base na imagem, o topo do pedestal está aprox. em Y = 1.1m.
+            Ajuste scale e position Y conforme a visualização.
+        -->
+
+        <!-- PEÇA 1: Estátua — pedestal x=-8 -->
+        <a-entity
+            id="item-estatua"
+            class="grabbable"
+            gltf-model="#estatua"
+            position="-8 1.15 -5"
+            scale="0.25 0.25 0.25"
+            show-info="title: Estátua; desc: Peça do acervo do Museu Nacional.\nDestruída no incêndio de setembro de 2018.\nPreservada digitalmente."
+            animation="property: rotation; to: 0 360 0; loop: true; dur: 14000; easing: linear">
+        </a-entity>
+
+        <!-- PEÇA 2: Luzia — pedestal x=-4 -->
+        <a-entity
+            id="item-luzia"
+            class="grabbable"
+            gltf-model="#luzia"
+            position="-4 1.15 -5"
+            scale="0.18 0.18 0.18"
+            show-info="title: Luzia; desc: Fóssil humano mais antigo das Américas.\nAproximadamente 11.500 anos de história.\nOriginal destruído no incêndio de 2018."
+            animation="property: rotation; to: 0 360 0; loop: true; dur: 16000; easing: linear">
+        </a-entity>
+
+        <!-- PEÇA 3: Trono — pedestal x=0 -->
+        <a-entity
+            id="item-trono"
+            class="grabbable"
+            gltf-model="#trono"
+            position="0 1.35 -5"
+            scale="0.44 0.44 0.44"
+            show-info="title: Trono; desc: Peça histórica do acervo do Museu Nacional.\nDestruída no incêndio de setembro de 2018.\nPreservada digitalmente."
+            animation="property: rotation; to: 0 360 0; loop: true; dur: 18000; easing: linear">
+        </a-entity>
+
+        <!-- PEÇA 4: Urna — pedestal x=4 -->
+        <a-entity
+            id="item-urna"
+            class="grabbable"
+            gltf-model="#urna"
+            position="4 1.15 -5"
+            scale="0.22 0.22 0.22"
+            show-info="title: Urna Funerária; desc: Artefato indígena do acervo do Museu Nacional.\nDestruída no incêndio de setembro de 2018.\nPreservada digitalmente."
+            animation="property: rotation; to: 0 360 0; loop: true; dur: 20000; easing: linear">
+        </a-entity>
+
+        <!-- ========== PLACAS INFORMATIVAS ========== -->
+        <!-- Placa 1 -->
+        <a-plane position="-8 0.35 -4.1" rotation="-15 0 0"
+                 width="1.5" height="0.5"
+                 material="color: #0d0902; opacity: 0.92; roughness: 0.8">
+            <a-text value="Estátua" align="center" color="#D4A017"
+                    width="1.3" position="0 0.08 0.01" font="exo2bold"></a-text>
+            <a-text value="Acervo — Museu Nacional" align="center" color="#c8b090"
+                    width="1.3" position="0 -0.07 0.01"></a-text>
+        </a-plane>
+
+        <!-- Placa 2 -->
+        <a-plane position="-4 0.35 -4.1" rotation="-15 0 0"
+                 width="1.5" height="0.5"
+                 material="color: #0d0902; opacity: 0.92; roughness: 0.8">
+            <a-text value="Luzia" align="center" color="#D4A017"
+                    width="1.3" position="0 0.08 0.01" font="exo2bold"></a-text>
+            <a-text value="Fóssil humano | ~11.500 a.C." align="center" color="#c8b090"
+                    width="1.3" position="0 -0.07 0.01"></a-text>
+        </a-plane>
+
+        <!-- Placa 3 -->
+        <a-plane position="0 0.35 -4.1" rotation="-15 0 0"
+                 width="1.5" height="0.5"
+                 material="color: #0d0902; opacity: 0.92; roughness: 0.8">
+            <a-text value="Trono" align="center" color="#D4A017"
+                    width="1.3" position="0 0.08 0.01" font="exo2bold"></a-text>
+            <a-text value="Acervo — Museu Nacional" align="center" color="#c8b090"
+                    width="1.3" position="0 -0.07 0.01"></a-text>
+        </a-plane>
+
+        <!-- Placa 4 -->
+        <a-plane position="4 0.35 -4.1" rotation="-15 0 0"
+                 width="1.5" height="0.5"
+                 material="color: #0d0902; opacity: 0.92; roughness: 0.8">
+            <a-text value="Urna Funerária" align="center" color="#D4A017"
+                    width="1.3" position="0 0.08 0.01" font="exo2bold"></a-text>
+            <a-text value="Acervo — Museu Nacional" align="center" color="#c8b090"
+                    width="1.3" position="0 -0.07 0.01"></a-text>
+        </a-plane>
+
+        <!-- ========== PAINEL DE INFO (aparece ao clicar) ========== -->
+        <a-entity id="info-panel" visible="false" position="0 2.2 -2.5">
+            <a-plane width="3" height="1.6"
+                     material="color: #0d0902; opacity: 0.95; roughness: 0.8"></a-plane>
+            <a-text id="info-title" value="" align="center" color="#D4A017"
+                    width="2.8" position="0 0.5 0.01" font="exo2bold"></a-text>
+            <a-text id="info-desc" value="" align="center" color="#e8d8b8"
+                    width="2.6" position="0 -0.1 0.01" wrap-count="40"></a-text>
+        </a-entity>
+
+        <!-- ========== QUADRO - FOTO DO MUSEU NA PAREDE ========== -->
+        <!-- Moldura esquerda -->
+        <a-box position="-6.5 2.5 -13.6" width="3.2" height="2.2" depth="0.1"
+               material="color: #8B6914; metalness: 0.6; roughness: 0.3"></a-box>
+        <a-plane position="-6.5 2.5 -13.5" width="2.8" height="1.8"
+                 material="color: #1a0a00; roughness: 1">
+        </a-plane>
+        <a-text value="Museu Nacional\n1818 — 2018\n200 anos de história" align="center"
+                color="#c8b090" width="2.6" position="-6.5 2.5 -13.4"></a-text>
+
+        <!-- Moldura direita -->
+        <a-box position="6.5 2.5 -13.6" width="3.2" height="2.2" depth="0.1"
+               material="color: #8B6914; metalness: 0.6; roughness: 0.3"></a-box>
+        <a-plane position="6.5 2.5 -13.5" width="2.8" height="1.8"
+                 material="color: #1a0a00; roughness: 1">
+        </a-plane>
+        <a-text value="2 de setembro de 2018\nO incêndio destruiu\n92,7% do acervo" align="center"
+                color="#c85050" width="2.6" position="6.5 2.5 -13.4"></a-text>
+
+        <!-- ========== CONTROLADOR DO JOGADOR ========== -->
+        <a-entity id="rig"
             position="0 0 3"
-            movement-controls="controls: keyboard, gamepad; speed: 0.15; fly: false">
-        <a-entity camera look-controls position="0 1.6 0" wasd-controls></a-entity>
-        <a-entity 
-            id="leftHand"
-            oculus-touch-controls="hand: left"
-            meta-touch-controls="hand: left"
-            grab-objects="radius: 0.9">
+            movement-controls="controls: keyboard, gamepad; speed: 0.12; fly: false">
+
+            <!-- Câmera com cursor para interação no desktop -->
+            <a-entity camera look-controls position="0 1.6 0" wasd-controls>
+                <a-cursor
+                    color="#D4A017"
+                    fuse="false"
+                    raycaster="objects: .grabbable; far: 5">
+                </a-cursor>
+            </a-entity>
+
+            <!-- Mão esquerda (VR) -->
+            <a-entity
+                id="leftHand"
+                oculus-touch-controls="hand: left"
+                meta-touch-controls="hand: left"
+                grab-objects="radius: 0.9">
+            </a-entity>
+
+            <!-- Mão direita (VR) -->
+            <a-entity
+                id="rightHand"
+                oculus-touch-controls="hand: right"
+                meta-touch-controls="hand: right"
+                grab-objects="radius: 0.9">
+            </a-entity>
+
         </a-entity>
-        <a-entity 
-            id="rightHand"
-            oculus-touch-controls="hand: right"
-            meta-touch-controls="hand: right"
-            grab-objects="radius: 0.9">
-        </a-entity>
-        </a-entity>
+
     </a-scene>
 </body>
 </html>
